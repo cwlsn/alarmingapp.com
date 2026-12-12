@@ -1,0 +1,271 @@
+/* The snooze editor card, matching App/SnoozeSettingsView.swift: glass panel, chips at a 10 point corner. */
+.ladder {
+  display: grid;
+  gap: 14px;
+  padding: 22px 20px 20px;
+  width: 100%;
+  max-width: 480px;
+  overflow: hidden;
+}
+
+.ladder-result {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.ladder-result-label {
+  color: var(--quiet);
+}
+
+.ladder-wake {
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  animation: ladder-tick var(--spring-gentle-duration) var(--spring-gentle);
+}
+
+.ladder-wake.is-off {
+  color: var(--quiet);
+}
+
+.ladder-period {
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+@keyframes ladder-tick {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+    filter: blur(4px);
+  }
+}
+
+.ladder-caption {
+  margin-top: -10px;
+  font-size: 0.8125rem;
+  color: var(--quiet);
+}
+
+.ladder-chart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ladder-chart.is-unlimited {
+  cursor: default;
+}
+
+.ladder-grid line {
+  stroke: var(--hairline);
+  stroke-width: 1;
+}
+
+.ladder-grid text,
+.ladder-axis {
+  font-size: 11.5px;
+  fill: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.ladder-line {
+  fill: none;
+  stroke: var(--accent-bright);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+:root[data-theme="light"] .ladder-line {
+  stroke: var(--accent-fill);
+}
+
+.is-unlimited .ladder-line {
+  stroke-dasharray: 2 7;
+}
+
+.ladder-dot {
+  fill: var(--accent-bright);
+  stroke: light-dark(#fff, #16161c);
+  stroke-width: 2;
+  transition: r 0.25s var(--spring-press);
+}
+
+:root[data-theme="light"] .ladder-dot {
+  fill: var(--accent-fill);
+}
+
+.ladder-tooltip rect {
+  fill: light-dark(#1c1c22, #fff);
+}
+
+.ladder-tooltip text {
+  font-size: 12px;
+  font-weight: 600;
+  fill: light-dark(#fff, #000);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Snoozes as bars sized by how long each lasts. */
+.ladder-bars {
+  display: flex;
+  gap: 4px;
+  height: 8px;
+}
+
+.ladder-bars.is-dense {
+  gap: 1.5px;
+}
+
+.ladder-bar {
+  flex-basis: 0;
+  min-width: 2px;
+  border-radius: 4px;
+  transition: flex-grow var(--spring-gentle-duration) var(--spring-gentle);
+  animation: ladder-bar-in var(--spring-gentle-duration) var(--spring-gentle) both;
+}
+
+@keyframes ladder-bar-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+}
+
+.ladder-controls {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.ladder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.ladder-row-title {
+  font-size: 0.9375rem;
+}
+
+.ladder-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--chip);
+}
+
+.ladder-stepper output {
+  min-width: 7.2ch;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.ladder-stepper button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text);
+  transition:
+    transform var(--spring-press-duration) var(--spring-press),
+    background-color 0.15s;
+}
+
+.ladder-stepper button:hover:not(:disabled) {
+  background: var(--chip);
+}
+
+.ladder-stepper button:active:not(:disabled) {
+  transform: scale(0.9);
+  transition-duration: 0.1s;
+}
+
+.ladder-stepper button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.ladder-stepper svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* Borderless, like a segmented control, so the choices sit in their glass rather than on it. */
+.ladder-segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--chip);
+}
+
+.ladder-segmented-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--count));
+  border-radius: var(--radius-chip);
+  background: var(--accent-tint);
+  transform: translateX(calc(100% * var(--index)));
+  transition: transform var(--spring-gentle-duration) var(--spring-gentle);
+}
+
+.ladder-segmented button {
+  position: relative;
+  min-height: 38px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text);
+  transition: color 0.2s;
+}
+
+.ladder-segmented button[aria-checked="true"] {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.ladder-compare {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.875rem;
+  color: var(--quiet);
+}
+
+.ladder-compare strong {
+  color: var(--text);
+  font-weight: 600;
+}

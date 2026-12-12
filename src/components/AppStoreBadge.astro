@@ -1,0 +1,92 @@
+---
+/**
+ * The download button. While site.appStoreUrl is empty it reads "Coming soon".
+ * Once the URL is set, it shows Apple's official badge, which Apple requires be used unaltered:
+ * download it from https://developer.apple.com/app-store/marketing/guidelines/ and save it as
+ * src/assets/badges/app-store-black.svg and src/assets/badges/app-store-white.svg.
+ */
+import { site } from "../site.config";
+import Icon from "./Icon.astro";
+
+interface Props {
+  /** Smaller, for the header. */
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+
+const badges = import.meta.glob<{ default: { src: string } }>("../assets/badges/app-store-*.svg", { eager: true });
+const black = badges["../assets/badges/app-store-black.svg"]?.default;
+const white = badges["../assets/badges/app-store-white.svg"]?.default;
+
+if (site.appStoreUrl && (!black || !white)) {
+  throw new Error(
+    "site.appStoreUrl is set but the official App Store badges are missing from src/assets/badges/. See AppStoreBadge.astro.",
+  );
+}
+---
+
+{site.appStoreUrl && black && white ? (
+  <a class:list={["badge", { compact }]} href={site.appStoreUrl} aria-label="Download Alarming on the App Store">
+    <img class="on-light" src={black.src} alt="" width="120" height="40" />
+    <img class="on-dark" src={white.src} alt="" width="120" height="40" />
+  </a>
+) : compact ? (
+  <span class="soon compact">Coming soon</span>
+) : (
+  <span class="soon button button-glass">
+    <Icon name="cat-clock" size={20} />
+    Coming soon to the App Store
+  </span>
+)}
+
+<style>
+  .badge {
+    display: inline-block;
+    transition: transform var(--spring-press-duration) var(--spring-press);
+  }
+
+  .badge:active {
+    transform: scale(0.96);
+    transition-duration: 0.12s;
+  }
+
+  .badge img {
+    height: 54px;
+    width: auto;
+  }
+
+  .badge.compact img {
+    height: 36px;
+  }
+
+  .on-dark {
+    display: none;
+  }
+
+  :root[data-theme="dark"] .on-light {
+    display: none;
+  }
+
+  :root[data-theme="dark"] .on-dark {
+    display: block;
+  }
+
+  .soon.button {
+    cursor: default;
+    min-height: 54px;
+    padding-inline: 22px 26px;
+  }
+
+  .soon.compact {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--radius-capsule);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent-text);
+    background: var(--accent-tint);
+  }
+</style>

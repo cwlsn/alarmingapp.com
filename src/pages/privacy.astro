@@ -1,0 +1,30 @@
+---
+import { getEntry, render } from "astro:content";
+import ProseLayout from "../layouts/ProseLayout.astro";
+
+const page = await getEntry("pages", "privacy");
+if (!page) throw new Error("src/content/pages/privacy.md is missing");
+const { Content } = await render(page);
+---
+
+<ProseLayout
+  title={page.data.title}
+  description={page.data.description}
+  updated={page.data.updated}
+  eyebrow="Privacy policy"
+  minute={60}
+>
+  <div class="prose glass card">
+    <Content />
+  </div>
+</ProseLayout>
+
+<style>
+  .card {
+    padding: clamp(24px, 4vw, 40px);
+  }
+
+  .card :global(h2:first-child) {
+    margin-top: 0;
+  }
+</style>

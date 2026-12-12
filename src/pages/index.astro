@@ -1,0 +1,948 @@
+---
+import { getCollection } from "astro:content";
+import list from "../assets/app/screenshots/list.png";
+import editor from "../assets/app/screenshots/editor.png";
+import editorLight from "../assets/app/screenshots/editor-light.png";
+import AppStoreBadge from "../components/AppStoreBadge.astro";
+import ClockMark from "../components/ClockMark.astro";
+import DaySky from "../components/DaySky";
+import FeatureVisual from "../components/FeatureVisual.astro";
+import Icon from "../components/Icon.astro";
+import LivingSky from "../components/LivingSky";
+import PhoneFrame from "../components/PhoneFrame.astro";
+import QuickAddDemo from "../components/QuickAddDemo";
+import SnoozeLadder from "../components/SnoozeLadder";
+import Wordmark from "../components/Wordmark.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { css, skyAt } from "../lib/skyPalette";
+import { site } from "../site.config";
+
+const features = (await getCollection("features")).sort((a, b) => a.data.order - b.data.order);
+
+// The hero shows the sky an alarm rings under: before dawn, the last stars fading.
+const heroMinute = 5 * 60 + 30;
+// Painted before JavaScript draws the living sky, so it never flashes.
+const night = skyAt(heroMinute);
+const fallback = `linear-gradient(160deg, ${css(night.top)}, ${css(night.middle)} 55%, ${css(night.horizon)})`;
+
+// Snooze bars for the comparison: nine minutes, again and again, against Alarming's default.
+const ordinary = Array.from({ length: 6 }, () => 9);
+const alarming = [15, 10];
+const screens = [
+  {
+    src: editor,
+    alt: "The alarm editor: a wake-up graph above snooze styles, first snooze length and number of snoozes",
+    title: "The editor",
+    caption: "Watch “Up by” move as you choose.",
+  },
+  {
+    src: editorLight,
+    alt: "The alarm editor in light mode",
+    title: "In the light",
+    caption: "A soft morning, for light mode.",
+  },
+];
+---
+
+<BaseLayout immersive>
+  <!-- Hero -->
+  <section class="hero" style={`--sky-fallback: ${fallback}`}>
+    <LivingSky client:load className="hero-sky" minute={heroMinute} starryNight />
+    <div class="hero-inner container">
+      <div class="hero-copy">
+        <h1 class="hero-title">
+          <span class="visually-hidden">Alarming: </span>
+          <span class="hero-wordmark" aria-hidden="true">
+            <Wordmark size="large" animate />
+          </span>
+          <span class="hero-tagline">{site.tagline}</span>
+        </h1>
+        <p class="hero-subline">{site.subline}</p>
+        <div class="hero-actions">
+          <AppStoreBadge />
+          <a class="button button-ghost" href="#try">
+            Try the snooze
+            <Icon name="arrow-down" size={18} />
+          </a>
+        </div>
+        <p class="hero-requirements">{site.requirements}. No account, no analytics.</p>
+      </div>
+      <div class="hero-phone">
+        <PhoneFrame
+          src={list}
+          alt="The alarm list: a glass card for each alarm over a night sky, with when it leaves you up and its snoozes drawn as shrinking bars"
+          rim
+          priority
+          sizes="(max-width: 900px) 64vw, 360px"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- The problem -->
+  <section class="pitch container" aria-labelledby="pitch-title">
+    <p class="eyebrow reveal">The trouble with snooze</p>
+    <h2 id="pitch-title" class="section-title reveal">
+      “Five more minutes” quietly becomes an hour.
+    </h2>
+    <p class="section-lede reveal">
+      Most alarms snooze for the same length every time. Alarming makes each snooze shorter than the one before, and
+      before you go to sleep it shows the time you will really be out of bed.
+    </p>
+    <div class="compare reveal">
+      <div class="compare-row glass">
+        <div class="compare-head">
+          <span>A typical alarm</span>
+          <span class="compare-time tabular quiet">Up by 7:24 AM</span>
+        </div>
+        <div class="compare-bars" aria-hidden="true">
+          {ordinary.map((minutes) => (
+            <span class="bar plain" style={`flex-grow: ${minutes}`} />
+          ))}
+        </div>
+        <p class="compare-note quiet">6:30 alarm, six 9 minute snoozes</p>
+      </div>
+      <div class="compare-row glass is-alarming">
+        <div class="compare-head">
+          <span>
+            <Icon name="cat-clock" size={16} /> Alarming
+          </span>
+          <span class="compare-time tabular accent">Up by 6:55 AM</span>
+        </div>
+        <div class="compare-bars" aria-hidden="true">
+          {alarming.map((minutes, i) => (
+            <span class="bar dawn" style={`flex-grow: ${minutes}; --t: ${i / Math.max(1, alarming.length - 1)}`} />
+          ))}
+          <span class="bar ghost" style="flex-grow: 29" />
+        </div>
+        <p class="compare-note quiet">6:30 alarm, 15 minutes, then 10, then up</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Try it -->
+  <section id="try" class="try container" aria-labelledby="try-title">
+    <div class="try-copy">
+      <p class="eyebrow reveal">Try it</p>
+      <h2 id="try-title" class="section-title reveal">
+        Shape every snooze.
+      </h2>
+      <p class="section-lede reveal">
+        This is the app’s own snooze editor. Pick a style and watch when you will be up. Drag across the graph to read
+        each ring.
+      </p>
+      <dl class="styles reveal">
+        <div>
+          <dt>Linear</dt>
+          <dd>Every snooze the same.</dd>
+        </div>
+        <div>
+          <dt>Subtract</dt>
+          <dd>A few minutes shorter each time.</dd>
+        </div>
+        <div>
+          <dt>Divide</dt>
+          <dd>A fraction of the one before.</dd>
+        </div>
+        <div>
+          <dt>Off</dt>
+          <dd>One ring, no second chances.</dd>
+        </div>
+      </dl>
+      <p class="try-note quiet reveal">
+        Uneven divisions round up to the next minute, and a snooze shorter than a minute ends the chain.
+      </p>
+    </div>
+    <div class="try-panel">
+      <SnoozeLadder client:visible />
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features container" aria-labelledby="features-title">
+    <p class="eyebrow reveal">And the rest</p>
+    <h2 id="features-title" class="section-title reveal">
+      Small things, done carefully.
+    </h2>
+    <div class="bento">
+      {features.map((feature) => (
+        <article class:list={["card glass reveal", `card-${feature.data.icon}`]}>
+          <div class="card-text">
+            <h3>{feature.data.title}</h3>
+            <p class="quiet" set:html={feature.data.caption.replace(/`([^`]+)`/g, "<code>$1</code>")} />
+          </div>
+          {feature.data.icon === "bolt" ? (
+            <div class="card-visual">
+              <QuickAddDemo client:visible />
+            </div>
+          ) : (
+            <div class="card-visual">
+              <FeatureVisual icon={feature.data.icon} />
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- A day of sky -->
+  <section class="day" aria-labelledby="day-title" data-day-track>
+    <div class="day-sticky">
+      <DaySky client:visible />
+      <div class="day-copy container">
+        <p class="eyebrow day-eyebrow">The sky of its hour</p>
+        <h2 id="day-title" class="section-title">
+          Every alarm wears the sky it rings under.
+        </h2>
+        <p class="day-lede">
+          Scroll through a day. Each alarm in the app glows with the sky of the time it is set for, from midnight stars
+          to morning blue, and the next one to ring gets a turning rim of light.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screens -->
+  <section class="screens container" aria-labelledby="screens-title">
+    <p class="eyebrow reveal">Dark first, light too</p>
+    <h2 id="screens-title" class="section-title reveal">
+      Glass over a night sky.
+    </h2>
+    <div class="screens-row">
+      <figure class="reveal">
+        <PhoneFrame src={list} alt="The alarm list in dark mode" sizes="(max-width: 720px) 60vw, 280px" />
+        <figcaption>
+          <strong>The list</strong>
+          <span class="quiet">When each alarm leaves you up, at a glance.</span>
+        </figcaption>
+      </figure>
+      {screens.map((screen) => (
+        <figure class="reveal">
+          <PhoneFrame src={screen.src} alt={screen.alt} sizes="(max-width: 720px) 60vw, 280px" />
+          <figcaption>
+            <strong>{screen.title}</strong>
+            <span class="quiet">{screen.caption}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <!-- Privacy -->
+  <section class="privacy container" aria-labelledby="privacy-title">
+    <div class="privacy-card glass reveal">
+      <span class="privacy-icon">
+        <Icon name="lock" size={28} />
+      </span>
+      <div>
+        <h2 id="privacy-title">Your mornings are your business.</h2>
+        <p class="quiet">No account, no network code, no analytics. Alarms stay on the phone.</p>
+      </div>
+      <ul class="privacy-points">
+        <li>
+          <Icon name="check" size={16} /> No account
+        </li>
+        <li>
+          <Icon name="check" size={16} /> No network code
+        </li>
+        <li>
+          <Icon name="check" size={16} /> No analytics
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="cta container" aria-labelledby="cta-title">
+    <div class="cta-card reveal">
+      <ClockMark size={112} class="cta-clock" />
+      <h2 id="cta-title" class="section-title">
+        Wake up when you meant to.
+      </h2>
+      <p class="cta-lede">{site.tagline}</p>
+      <AppStoreBadge />
+      <p class="cta-requirements">{site.requirements}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero: a living sky behind white text, fading into the page like the app's SkyBackdrop. */
+  .hero {
+    position: relative;
+    display: grid;
+    min-height: max(100svh, 760px);
+    padding: 132px 0 120px;
+    color: #fff;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .hero::before,
+  .hero :global(.hero-sky) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .hero::before {
+    content: "";
+    background: var(--sky-fallback);
+  }
+
+  .hero :global(.hero-sky) {
+    opacity: 0;
+    transition: opacity 0.6s var(--ease-smooth);
+  }
+
+  .hero :global(.hero-sky[data-ready]) {
+    opacity: 1;
+  }
+
+  .hero :global(.sky-layer) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Fades the sky into the canvas at the bottom. */
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 180px;
+    z-index: -1;
+    background: linear-gradient(to bottom, transparent, var(--canvas));
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 96px);
+  }
+
+  .hero-title {
+    display: grid;
+    gap: 22px;
+  }
+
+  .hero-wordmark :global(.wordmark) {
+    color: #fff;
+    font-size: clamp(2.5rem, 1.9rem + 2.4vw, 3.75rem);
+  }
+
+  .hero-tagline {
+    font-size: clamp(2.125rem, 1.3rem + 3vw, 3.75rem);
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    line-height: 1.06;
+    max-width: 12em;
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.25);
+  }
+
+  .hero-subline {
+    margin-top: 22px;
+    max-width: 30em;
+    font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.3125rem);
+    color: rgb(255 255 255 / 0.82);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 34px;
+  }
+
+  .hero-actions :global(.button-glass) {
+    color: #fff;
+    background: rgb(255 255 255 / 0.12);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+
+  .button-ghost {
+    min-height: 54px;
+    color: #fff;
+    font-weight: 500;
+    padding-inline: 18px;
+  }
+
+  .button-ghost:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .hero-requirements {
+    margin-top: 16px;
+    font-size: 0.875rem;
+    color: rgb(255 255 255 / 0.65);
+  }
+
+  .hero-phone {
+    justify-self: center;
+    width: min(100%, 340px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy > :global(*) {
+      animation: rise 0.9s var(--spring-gentle) both;
+    }
+    .hero-copy > :global(:nth-child(2)) {
+      animation-delay: 0.08s;
+    }
+    .hero-copy > :global(:nth-child(3)) {
+      animation-delay: 0.16s;
+    }
+    .hero-copy > :global(:nth-child(4)) {
+      animation-delay: 0.24s;
+    }
+    .hero-phone {
+      animation:
+        rise 1.1s var(--spring-gentle) 0.15s both,
+        float 7s ease-in-out 1.3s infinite;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+  }
+
+  @keyframes float {
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      padding-top: 112px;
+    }
+
+    .hero-inner {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+
+    .hero-title,
+    .hero-subline {
+      justify-items: center;
+      margin-inline: auto;
+    }
+
+    .hero-actions {
+      justify-content: center;
+    }
+
+    .hero-phone {
+      width: min(72vw, 320px);
+      margin-top: 24px;
+    }
+  }
+
+  /* Sections */
+  section:not(.hero, .day) {
+    margin-top: clamp(96px, 12vw, 168px);
+  }
+
+  .pitch,
+  .features,
+  .screens {
+    display: grid;
+    gap: 18px;
+  }
+
+  .pitch .section-title {
+    max-width: 14em;
+  }
+
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 28px;
+  }
+
+  .compare-row {
+    display: grid;
+    gap: 14px;
+    padding: 22px 22px 20px;
+  }
+
+  .compare-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 600;
+  }
+
+  .compare-head > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .compare-time {
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
+  }
+
+  .accent {
+    color: var(--accent-text);
+  }
+
+  .compare-bars {
+    display: flex;
+    gap: 4px;
+    height: 10px;
+  }
+
+  .bar {
+    flex-basis: 0;
+    border-radius: 5px;
+  }
+
+  .bar.plain {
+    background: color-mix(in srgb, var(--quiet) 55%, transparent);
+  }
+
+  .bar.dawn {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent-bright) 50%, white), var(--accent-fill));
+  }
+
+  .bar.dawn:first-child {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--dusk) 75%, white), var(--dusk));
+  }
+
+  .bar.ghost {
+    background: repeating-linear-gradient(90deg, var(--hairline) 0 6px, transparent 6px 12px);
+  }
+
+  .compare-note {
+    font-size: 0.875rem;
+  }
+
+  .is-alarming {
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-highlight),
+      inset 0 0 0 1px color-mix(in srgb, var(--accent-bright) 35%, transparent),
+      0 20px 50px -20px rgb(38 99 235 / 0.45);
+  }
+
+  @media (max-width: 760px) {
+    .compare {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Try it */
+  .try {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: center;
+  }
+
+  .try-copy {
+    display: grid;
+    gap: 18px;
+  }
+
+  .styles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 24px;
+    margin-top: 10px;
+  }
+
+  .styles dt {
+    font-weight: 600;
+  }
+
+  .styles dd {
+    margin: 2px 0 0;
+    color: var(--quiet);
+    font-size: 0.9375rem;
+  }
+
+  .try-note {
+    font-size: 0.875rem;
+  }
+
+  .try-panel {
+    display: flex;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* A soft wash of dawn behind the editor, so its glass has something to show. */
+  .try-panel::before {
+    content: "";
+    position: absolute;
+    inset: 8% -6%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(97 79 191 / 0.45), rgb(38 99 235 / 0.25) 55%, transparent);
+    filter: blur(40px);
+  }
+
+  @media (max-width: 900px) {
+    .try {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Features */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    padding: 26px;
+    grid-column: span 2;
+  }
+
+  .card-bolt {
+    grid-column: span 4;
+  }
+
+  .card-widget {
+    grid-column: span 6;
+  }
+
+  .card-bolt,
+  .card-widget {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-rows: none;
+    align-items: center;
+  }
+
+  .card h3 {
+    font-size: 1.3125rem;
+    letter-spacing: -0.02em;
+  }
+
+  .card-text p {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+  }
+
+  .card-visual {
+    display: grid;
+    align-items: center;
+  }
+
+  @media (max-width: 1000px) {
+    .bento {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card {
+      grid-column: span 1;
+    }
+
+    .card-bolt,
+    .card-widget {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .bento {
+      grid-template-columns: 1fr;
+    }
+
+    .card,
+    .card-bolt,
+    .card-widget {
+      grid-column: span 1;
+    }
+
+    .card-bolt,
+    .card-widget {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* A day of sky: a tall section with a sticky, full-screen sky that scrolling moves through the day. */
+  .day {
+    position: relative;
+    height: 360vh;
+    margin-top: clamp(96px, 12vw, 168px);
+    color: #fff;
+  }
+
+  .day-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--sky-fallback, linear-gradient(160deg, #0a0d29, #171747 55%, #2b2166));
+  }
+
+  .day :global(.day-sky) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .day :global(.day-sky-canvas),
+  .day :global(.sky-layer) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .day :global(.day-sky-content) {
+    position: absolute;
+    inset: auto 0 12%;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .day :global(.day-sky-clock) {
+    font-size: clamp(4.5rem, 2rem + 12vw, 11rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-shadow: 0 4px 40px rgb(0 0 0 / 0.2);
+  }
+
+  .day :global(.day-sky-clock span) {
+    margin-left: 0.12em;
+    font-size: 0.36em;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .day :global(.day-sky-line) {
+    font-size: 1.125rem;
+    color: rgb(255 255 255 / 0.85);
+    animation: rise 0.6s var(--spring-gentle) both;
+  }
+
+  .day-copy {
+    position: absolute;
+    inset: 15% 0 auto;
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .day-eyebrow {
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  .day-copy .section-title {
+    max-width: 13em;
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.2);
+  }
+
+  .day-lede {
+    max-width: 32em;
+    color: rgb(255 255 255 / 0.82);
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
+  }
+
+  /* Fades the sky into the page at both ends, so it rises out of the canvas and settles back. */
+  .day::before,
+  .day::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 160px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .day::before {
+    top: 0;
+    background: linear-gradient(var(--canvas), transparent);
+  }
+
+  .day::after {
+    bottom: 0;
+    background: linear-gradient(transparent, var(--canvas));
+  }
+
+  /* Screens */
+  .screens-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 280px));
+    justify-content: center;
+    gap: clamp(20px, 4vw, 56px);
+    margin-top: 32px;
+  }
+
+  .screens figure {
+    display: grid;
+    gap: 18px;
+  }
+
+  .screens figcaption {
+    display: grid;
+    gap: 2px;
+    text-align: center;
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 760px) {
+    .screens-row {
+      grid-template-columns: repeat(3, 62vw);
+      justify-content: start;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 8px var(--page-gutter) 24px;
+      margin-inline: calc(var(--page-gutter) * -1);
+      scrollbar-width: none;
+    }
+
+    .screens figure {
+      scroll-snap-align: center;
+    }
+  }
+
+  /* Privacy */
+  .privacy-card {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 24px;
+    padding: 30px 32px;
+  }
+
+  .privacy-icon {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    color: #fff;
+    background: var(--accent-gradient);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 10px 28px -10px rgb(38 99 235 / 0.8);
+  }
+
+  .privacy h2 {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .privacy-card p {
+    margin-top: 4px;
+  }
+
+  .privacy-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .privacy-points li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-chip);
+    background: var(--accent-tint);
+    color: var(--accent-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 860px) {
+    .privacy-card {
+      grid-template-columns: 1fr;
+      justify-items: start;
+    }
+  }
+
+  /* Download: the icon's midnight sky. */
+  .cta-card {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    padding: clamp(56px, 8vw, 96px) 24px;
+    border-radius: 36px;
+    color: #fff;
+    text-align: center;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(120% 70% at 50% 110%, rgb(128 77 158 / 0.55), transparent 60%),
+      linear-gradient(180deg, #0a0d29, #171747 55%, #2b2166);
+    box-shadow: 0 40px 80px -40px rgb(23 23 71 / 0.9);
+  }
+
+  /* Stars, scattered by the golden ratio like the icon's. */
+  .cta-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 74% 12%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 36% 41%, rgb(255 255 255 / 0.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 98% 53%, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 61% 7%, rgb(255 255 255 / 0.85) 50%, transparent 51%),
+      radial-gradient(1px 1px at 23% 76%, rgb(255 255 255 / 0.6) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 85% 88%, rgb(255 255 255 / 0.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 47% 94%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 8% 60%, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 90% 30%, rgb(255 255 255 / 0.8) 50%, transparent 51%),
+      radial-gradient(1px 1px at 55% 65%, rgb(255 255 255 / 0.5) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 30% 8%, #fff 50%, transparent 51%);
+  }
+
+  .cta-card :global(.cta-clock) {
+    color: #fff;
+    filter: drop-shadow(0 0 40px rgb(140 160 255 / 0.45));
+  }
+
+  .cta-card :global(.cta-clock line) {
+    stroke: #171747;
+  }
+
+  .cta-lede {
+    color: rgb(255 255 255 / 0.8);
+    margin-bottom: 12px;
+  }
+
+  .cta-card :global(.button-glass) {
+    color: #fff;
+    background: rgb(255 255 255 / 0.12);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+
+  .cta-requirements {
+    font-size: 0.875rem;
+    color: rgb(255 255 255 / 0.6);
+  }
+</style>

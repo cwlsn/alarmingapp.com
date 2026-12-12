@@ -1,0 +1,88 @@
+---
+import ClockMark from "../components/ClockMark.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { css, skyAt } from "../lib/skyPalette";
+
+const sky = skyAt(0);
+const gradient = `linear-gradient(170deg, ${css(sky.top)}, ${css(sky.middle)} 55%, ${css(sky.horizon)})`;
+---
+
+<BaseLayout title="Not found" description="This page snoozed for good." immersive>
+  <section class="lost" style={`--sky: ${gradient}`}>
+    <ClockMark size={120} class="clock" />
+    <p class="code tabular">404</p>
+    <h1>This page snoozed for good.</h1>
+    <p class="lede">It may have moved, or it never rang at all.</p>
+    <a class="button button-prominent" href="/">
+      Back to Alarming
+    </a>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    position: relative;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    min-height: 100svh;
+    padding: 120px 24px 80px;
+    text-align: center;
+    color: #fff;
+    background: var(--sky);
+    isolation: isolate;
+  }
+
+  .lost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 74% 12%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 36% 41%, rgb(255 255 255 / 0.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 92% 53%, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 61% 7%, rgb(255 255 255 / 0.85) 50%, transparent 51%),
+      radial-gradient(1px 1px at 23% 76%, rgb(255 255 255 / 0.6) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 85% 88%, rgb(255 255 255 / 0.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 8% 60%, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 88% 30%, rgb(255 255 255 / 0.8) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 30% 8%, #fff 50%, transparent 51%);
+  }
+
+  .lost::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 140px;
+    background: linear-gradient(transparent, var(--canvas));
+  }
+
+  .lost :global(.clock) {
+    color: #fff;
+    opacity: 0.95;
+  }
+
+  .lost :global(.clock line) {
+    stroke: #0a0d29;
+  }
+
+  .code {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+    letter-spacing: -0.03em;
+  }
+
+  .lede {
+    color: rgb(255 255 255 / 0.75);
+    margin-bottom: 14px;
+  }
+</style>

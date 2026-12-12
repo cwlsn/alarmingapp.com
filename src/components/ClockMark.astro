@@ -1,0 +1,99 @@
+---
+/**
+ * An alarm clock with cat ears: the app icon, alive. The hands sweep into place.
+ * A port of ClockMark in App/SkyView.swift, drawn on the same 160 point grid.
+ * With `knockout`, the hands are cut out so whatever is behind shows through them.
+ */
+interface Props {
+  size?: number;
+  knockout?: boolean;
+  /** Sweep the hands in on load, like the app's 1.1s spring. */
+  animate?: boolean;
+  class?: string;
+}
+
+const { size = 160, knockout = false, animate = true, class: className } = Astro.props;
+const id = `clock-${Math.random().toString(36).slice(2, 9)}`;
+const ears = ["M40.14 55.09 L36.07 21.7 L67.05 34.82 Z", "M119.86 55.09 L123.93 21.7 L92.95 34.82 Z"];
+---
+
+<svg
+  class:list={["clock-mark", { animate }, className]}
+  width={size}
+  height={size}
+  viewBox="0 0 160 160"
+  aria-hidden="true"
+  fill="currentColor"
+>
+  {knockout && (
+    <defs>
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
+        <rect width="160" height="160" fill="#fff" />
+        <g stroke="#000" stroke-width="11" stroke-linecap="round">
+          <line class="hand minute" x1="80" y1="80" x2="80" y2="46" />
+          <line class="hand hour" x1="80" y1="80" x2="80" y2="55" />
+        </g>
+      </mask>
+    </defs>
+  )}
+  <g mask={knockout ? `url(#${id})` : undefined}>
+    {ears.map((d) => (
+      <path d={d} stroke="currentColor" stroke-width="9" stroke-linejoin="round" />
+    ))}
+    <circle cx="80" cy="80" r="55" />
+  </g>
+  {!knockout && (
+    <g stroke="#fff" stroke-width="11" stroke-linecap="round">
+      <line class="hand minute" x1="80" y1="80" x2="80" y2="46" />
+      <line class="hand hour" x1="80" y1="80" x2="80" y2="55" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .clock-mark {
+    flex: none;
+  }
+
+  .hand {
+    transform-box: view-box;
+    transform-origin: 80px 80px;
+  }
+
+  /* The resting pose: twelve and seven, the time on the icon. */
+  .minute {
+    transform: rotate(360deg);
+  }
+
+  .hour {
+    transform: rotate(210deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .animate .minute {
+      animation: sweep-minute var(--spring-hands-duration) var(--spring-hands) 0.2s both;
+    }
+
+    .animate .hour {
+      animation: sweep-hour var(--spring-hands-duration) var(--spring-hands) 0.2s both;
+    }
+  }
+
+  @keyframes sweep-minute {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes sweep-hour {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(210deg);
+    }
+  }
+</style>

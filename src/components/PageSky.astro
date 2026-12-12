@@ -1,0 +1,35 @@
+---
+/**
+ * The top of an inner page: a still sky fading down into the page, like the app's SkyBackdrop.
+ * In light mode it becomes the soft morning wash the app uses, because night colors look gray on white.
+ */
+import { css, skyAt } from "../lib/skyPalette";
+
+interface Props {
+  minute?: number | undefined;
+}
+
+const { minute = 1290 } = Astro.props;
+const sky = skyAt(minute);
+const gradient = `linear-gradient(160deg, ${css(sky.top)}, ${css(sky.middle)} 55%, ${css(sky.horizon)})`;
+---
+
+<div class="page-sky" style={`--page-sky: ${gradient}`} aria-hidden="true"></div>
+
+<style>
+  .page-sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 560px;
+    z-index: -1;
+    background: var(--page-sky);
+    opacity: 0.6;
+    mask-image: linear-gradient(to bottom, #000, transparent);
+    pointer-events: none;
+  }
+
+  :global(:root[data-theme="light"]) .page-sky {
+    background: var(--morning-wash);
+    opacity: 1;
+  }
+</style>

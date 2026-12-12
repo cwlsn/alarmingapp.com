@@ -1,0 +1,51 @@
+---
+/** The app's header: the clock, knocked out, beside "Alarming" in Arbutus Slab. */
+import ClockMark from "./ClockMark.astro";
+
+interface Props {
+  size?: "small" | "large";
+  animate?: boolean;
+}
+
+const { size = "small", animate = false } = Astro.props;
+---
+
+<span class:list={["wordmark", size]}>
+  <ClockMark size={size === "large" ? 72 : 26} knockout animate={animate} />
+  <span class="name">Alarming</span>
+</span>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32em;
+    color: var(--text);
+  }
+
+  .name {
+    font-family: var(--font-wordmark);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+
+  .small {
+    font-size: 1.375rem;
+  }
+
+  .small .name {
+    transform: translateY(0.02em);
+  }
+
+  .large {
+    font-size: clamp(3.25rem, 2rem + 6vw, 6.5rem);
+    gap: 0.2em;
+  }
+
+  .large :global(.clock-mark) {
+    width: 0.86em;
+    height: 0.86em;
+    margin-top: -0.06em;
+  }
+</style>

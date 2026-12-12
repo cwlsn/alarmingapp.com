@@ -1,0 +1,111 @@
+---
+import { nav } from "../site.config";
+import AppStoreBadge from "./AppStoreBadge.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import Wordmark from "./Wordmark.astro";
+
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+---
+
+<header class="site-header">
+  <div class="bar container">
+    <a class="home" href="/" aria-label="Alarming home">
+      <Wordmark />
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={path === item.href ? "page" : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="actions">
+      <ThemeToggle />
+      <AppStoreBadge compact />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding-top: 12px;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 60px;
+    padding: 0 10px 0 18px;
+    border-radius: var(--radius-capsule);
+    background: light-dark(rgb(252 252 252 / 0.7), rgb(20 20 24 / 0.55));
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-highlight),
+      inset 0 0 0 1px var(--glass-edge),
+      0 8px 30px -14px rgb(0 0 0 / 0.35);
+  }
+
+  .home {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  nav {
+    margin-left: auto;
+  }
+
+  ul {
+    display: flex;
+    gap: 4px;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    display: block;
+    padding: 8px 14px;
+    border-radius: var(--radius-capsule);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--quiet);
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  nav a:hover {
+    color: var(--text);
+    background: var(--chip);
+  }
+
+  nav a[aria-current="page"] {
+    color: var(--accent-text);
+    background: var(--accent-tint);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  @media (max-width: 680px) {
+    nav {
+      display: none;
+    }
+
+    .actions {
+      margin-left: auto;
+    }
+  }
+</style>

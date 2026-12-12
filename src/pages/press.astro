@@ -1,0 +1,271 @@
+---
+import { getEntry, render } from "astro:content";
+import { Image } from "astro:assets";
+import icon from "../assets/app/icon.png";
+import list from "../assets/app/screenshots/list.png";
+import editor from "../assets/app/screenshots/editor.png";
+import editorLight from "../assets/app/screenshots/editor-light.png";
+import quickAdd from "../assets/app/screenshots/quick-add.png";
+import selfDestructing from "../assets/app/screenshots/self-destructing.png";
+import dayGroups from "../assets/app/screenshots/day-groups.png";
+import sounds from "../assets/app/screenshots/sounds.png";
+import Icon from "../components/Icon.astro";
+import ProseLayout from "../layouts/ProseLayout.astro";
+import { pressFiles } from "../lib/press";
+import { site } from "../site.config";
+
+const page = await getEntry("pages", "press");
+if (!page) throw new Error("src/content/pages/press.md is missing");
+const { Content } = await render(page);
+
+const previews = {
+  "screenshot-list.png": list,
+  "screenshot-editor.png": editor,
+  "screenshot-editor-light.png": editorLight,
+  "screenshot-quick-add.png": quickAdd,
+  "screenshot-self-destructing.png": selfDestructing,
+  "screenshot-day-groups.png": dayGroups,
+  "screenshot-sounds.png": sounds,
+} as const;
+const screenshots = pressFiles.filter((file) => file.name in previews);
+---
+
+<ProseLayout title={page.data.title} description={page.data.description} eyebrow="Press" minute={1140}>
+  <section class="hero glass">
+    <Image
+      src={icon}
+      alt="Alarming's icon: a white alarm clock with cat ears against a starry night sky"
+      width={160}
+      height={160}
+      class="app-icon"
+    />
+    <div class="hero-text">
+      <h2>Alarming</h2>
+      <p class="quiet">{site.tagline}</p>
+      <div class="actions">
+        <a class="button button-prominent" href="/press/alarming-press-kit.zip" download>
+          <Icon name="download" size={18} />
+          Download everything
+        </a>
+        <a class="button button-glass" href="/press/alarming-icon.png" download>
+          Icon, 1024 px
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="about-title">
+    <h2 id="about-title">About</h2>
+    <dl class="facts">
+      <div>
+        <dt>Short description</dt>
+        <dd>{site.tagline}</dd>
+      </div>
+      <div>
+        <dt>Privacy</dt>
+        <dd>No account, no network code, no analytics</dd>
+      </div>
+      <div>
+        <dt>Platform</dt>
+        <dd>{site.requirements}</dd>
+      </div>
+      <div>
+        <dt>Source</dt>
+        <dd>
+          <a href={site.githubUrl}>Open source, MIT license</a>
+        </dd>
+      </div>
+    </dl>
+    <div class="prose long">
+      <Content />
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="screens-title">
+    <h2 id="screens-title">Screenshots</h2>
+    <p class="quiet">Shown at 560 × 1217 with the device corner. Select one to download it.</p>
+    <ul class="shots">
+      {screenshots.map((file) => (
+        <li>
+          <a href={`/press/${file.name}`} download class="shot">
+            <Image src={previews[file.name as keyof typeof previews]} alt="" widths={[200, 400]} sizes="200px" />
+            <span>
+              <strong>{file.label}</strong>
+              <span class="quiet">{file.detail}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block" aria-labelledby="brand-title">
+    <h2 id="brand-title">Brand</h2>
+    <ul class="swatches">
+      <li>
+        <span class="swatch" style="background: #2663eb"></span>
+        <strong>Accent</strong>
+        <code>#2663EB</code>
+      </li>
+      <li>
+        <span class="swatch" style="background: #614fbf"></span>
+        <strong>Dusk</strong>
+        <code>#614FBF</code>
+      </li>
+      <li>
+        <span class="swatch" style="background: #0d78bd"></span>
+        <strong>Azure</strong>
+        <code>#0D78BD</code>
+      </li>
+      <li>
+        <span class="swatch" style="background: linear-gradient(180deg, #0a0d29, #171747 55%, #2b2166)"></span>
+        <strong>Midnight</strong>
+        <code>#0A0D29</code>
+      </li>
+      <li>
+        <span class="swatch" style="background: linear-gradient(135deg, #ffd661, #db8c1a)"></span>
+        <strong>Gold</strong>
+        <code>#FFD661</code>
+      </li>
+    </ul>
+    <p class="quiet type-note">
+      The name is set in <span class="slab">Arbutus Slab</span>, under the SIL Open Font License. Everything else uses
+      the system font, San Francisco on Apple devices.
+    </p>
+  </section>
+</ProseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 28px;
+    padding: 28px;
+  }
+
+  .hero :global(.app-icon) {
+    width: 132px;
+    height: 132px;
+    border-radius: 22.5%;
+    box-shadow: 0 16px 40px -12px rgb(23 23 71 / 0.8);
+  }
+
+  .hero h2 {
+    font-family: var(--font-wordmark);
+    font-weight: 400;
+    font-size: 2.25rem;
+    letter-spacing: 0;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  @media (max-width: 560px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .block {
+    margin-top: 64px;
+  }
+
+  .block > h2 {
+    font-size: 1.625rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px 24px;
+    margin-bottom: 24px;
+  }
+
+  .facts dt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+
+  .facts dd {
+    margin: 2px 0 0;
+    font-weight: 500;
+  }
+
+  .long {
+    color: var(--quiet);
+  }
+
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shot {
+    display: grid;
+    gap: 10px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .shot :global(img) {
+    width: 100%;
+    border-radius: 12.7% / 5.85%;
+    transition: transform var(--spring-press-duration) var(--spring-press);
+  }
+
+  .shot:hover :global(img) {
+    transform: translateY(-4px);
+  }
+
+  .shot > span {
+    display: grid;
+    font-size: 0.875rem;
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 16px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .swatches li {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+  }
+
+  .swatch {
+    height: 72px;
+    border-radius: var(--radius-card);
+    box-shadow: inset 0 0 0 1px var(--glass-edge);
+    margin-bottom: 6px;
+  }
+
+  .swatches code {
+    justify-self: start;
+    font-size: 0.8125rem;
+  }
+
+  .type-note {
+    margin-top: 24px;
+  }
+
+  .slab {
+    font-family: var(--font-wordmark);
+    color: var(--text);
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+/** Switches between dark and light. The choice is remembered; until then the system appearance is followed. */
+import Icon from "./Icon.astro";
+---
+
+<button class="theme-toggle" type="button" aria-label="Switch to light appearance" data-theme-toggle>
+  <Icon name="sun" size={18} class="sun" />
+  <Icon name="moon" size={16} class="moon" />
+</button>
+
+<script>
+  import { applyTheme, currentTheme } from "../lib/theme";
+
+  function sync(button: HTMLButtonElement) {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    button.setAttribute("aria-label", `Switch to ${next} appearance`);
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
+    sync(button);
+    button.addEventListener("click", () => {
+      applyTheme(currentTheme() === "dark" ? "light" : "dark", { remember: true });
+      sync(button);
+    });
+  }
+</script>
+
+<style>
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    color: var(--text);
+    background: var(--chip);
+    transition:
+      transform var(--spring-press-duration) var(--spring-press),
+      background-color 0.2s;
+  }
+
+  .theme-toggle:hover {
+    background: var(--hairline);
+  }
+
+  .theme-toggle:active {
+    transform: scale(0.9);
+    transition-duration: 0.12s;
+  }
+
+  .theme-toggle > :global(*) {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.3s,
+      transform var(--spring-gentle-duration) var(--spring-gentle);
+  }
+
+  :global(:root[data-theme="dark"]) .theme-toggle :global(.moon),
+  :global(:root[data-theme="light"]) .theme-toggle :global(.sun) {
+    opacity: 0;
+    transform: rotate(-70deg) scale(0.5);
+  }
+</style>

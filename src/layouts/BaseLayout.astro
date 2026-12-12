@@ -1,0 +1,106 @@
+---
+import "../styles/global.css";
+import { Font, getImage } from "astro:assets";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import icon from "../assets/app/icon.png";
+import { site } from "../site.config";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Paint the page edge to edge, with the header floating over the first section. */
+  immersive?: boolean;
+}
+
+const { title, description = site.description, immersive = false } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name}: ${site.tagline.replace(/\.$/, "")}`;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ""), site.url).href;
+const ogImage = new URL("/og.png", site.url).href;
+const appStoreId = site.appStoreUrl.match(/id(\d+)/)?.[1];
+
+const [favicon32, appleTouch] = await Promise.all([
+  getImage({ src: icon, width: 64, height: 64, format: "png" }),
+  getImage({ src: icon, width: 180, height: 180, format: "png" }),
+]);
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="color-scheme" content="dark light" />
+    <script is:inline>
+      // Runs before first paint so the page never flashes the wrong appearance.
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#0a0a0a" : "#fcfcfc";
+      })();
+    </script>
+    <Font cssVariable="--font-wordmark" preload />
+    <link rel="icon" type="image/png" sizes="64x64" href={favicon32.src} />
+    <link rel="apple-touch-icon" href={appleTouch.src} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Alarming changelog" href="/changelog.xml" />
+    {appStoreId && <meta name="apple-itunes-app" content={`app-id=${appStoreId}`} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Alarming's icon, a white alarm clock with cat ears, on a night sky, beside its name"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class:list={{ immersive }}>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: var(--radius-capsule);
+    background: var(--accent-fill);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .skip:focus {
+    top: 16px;
+  }
+
+  .immersive :global(.site-header) {
+    position: fixed;
+    inset-inline: 0;
+  }
+</style>

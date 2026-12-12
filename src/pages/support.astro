@@ -1,0 +1,140 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import Icon from "../components/Icon.astro";
+import ProseLayout from "../layouts/ProseLayout.astro";
+import { site } from "../site.config";
+
+const page = await getEntry("pages", "support");
+if (!page) throw new Error("src/content/pages/support.md is missing");
+const { Content } = await render(page);
+const faq = await Promise.all(
+  (await getCollection("faq"))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (entry) => ({ entry, Answer: (await render(entry)).Content })),
+);
+const contact = site.supportEmail ? `mailto:${site.supportEmail}` : `${site.githubUrl}/issues/new`;
+---
+
+<ProseLayout title={page.data.title} description={page.data.description} eyebrow="Help" minute={420}>
+  <section aria-labelledby="faq-title">
+    <h2 id="faq-title" class="visually-hidden">
+      Questions
+    </h2>
+    <div class="faq">
+      {faq.map(({ entry, Answer }) => (
+        <details class="glass" name="faq">
+          <summary>
+            <span>{entry.data.question}</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <div class="prose answer">
+            <Answer />
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="contact glass" aria-labelledby="contact-title">
+    <h2 id="contact-title">Still stuck?</h2>
+    <div class="prose quiet">
+      <Content />
+    </div>
+    <a class="button button-prominent" href={contact} rel="noopener">
+      {site.supportEmail ? (
+        "Email support"
+      ) : (
+        <>
+          <Icon name="github" size={18} /> Open an issue
+        </>
+      )}
+    </a>
+  </section>
+</ProseLayout>
+
+<style>
+  .faq {
+    display: grid;
+    gap: 10px;
+  }
+
+  details {
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    font-weight: 600;
+    font-size: 1.0625rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:focus-visible {
+    outline-offset: -3px;
+    border-radius: 20px;
+  }
+
+  .chevron {
+    flex: none;
+    fill: none;
+    stroke: var(--quiet);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform var(--spring-gentle-duration) var(--spring-gentle);
+  }
+
+  details[open] .chevron {
+    transform: rotate(180deg);
+  }
+
+  .answer {
+    padding: 0 22px 20px;
+    color: var(--quiet);
+    font-size: 1rem;
+  }
+
+  .answer :global(strong),
+  .answer :global(code) {
+    color: var(--text);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size 0.35s var(--ease-smooth),
+        content-visibility 0.35s allow-discrete;
+    }
+
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  .contact {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    margin-top: 48px;
+    padding: 28px;
+  }
+
+  .contact h2 {
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
+  }
+</style>
