@@ -51,4 +51,6 @@ The colors, radii, springs, sky palette and snooze rules come from the app's sou
 
 ## Deploy
 
-Cloudflare Pages, with build command `pnpm build` and output directory `dist`. Security and cache headers are in `public/_headers`.
+Cloudflare Workers with static assets, connected to this repository. Cloudflare runs `pnpm build`, then `npx wrangler deploy`, which uploads `dist` as configured in `wrangler.toml`. There is no Worker script. Security and cache headers are in `public/_headers`.
+
+To try the production setup locally: `pnpm build && npx wrangler dev`.

@@ -1,4 +1,11 @@
-# Cloudflare Pages: static output only. Build with `pnpm build`.
+# Cloudflare Workers with static assets. The build (`pnpm build`) writes plain files to dist;
+# `wrangler deploy` uploads them. There is no Worker script.
 name = "alarmingapp"
-pages_build_output_dir = "./dist"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+# Pages are built as /privacy.html and linked as /privacy, without a trailing slash.
+html_handling = "drop-trailing-slash"
+# Unknown paths get dist/404.html with a 404 status.
+not_found_handling = "404-page"
